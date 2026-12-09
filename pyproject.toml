@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencockpit-harness"
+version = "3.0.0"
+description = "Pure-Vision Closed-Loop Execution Harness & Source-Driven Fine-Tuning Benchmark for Smart-Cockpit HMI and Embodied Robotic Touchscreen Operation"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+keywords = ["gui-agent", "visual-harness", "automotive-hmi", "robotics", "vlm", "closed-loop-verification"]
+dependencies = [
+    "numpy>=1.26.0",
+    "opencv-python-headless>=4.9.0",
+    "pillow>=10.2.0",
+    "requests>=2.31.0",
+    "playwright>=1.45.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.5.0",
+    "transformers>=5.3.0",
+    "peft>=0.14.0",
+    "safetensors>=0.4.5",
+    "einops>=0.8.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]

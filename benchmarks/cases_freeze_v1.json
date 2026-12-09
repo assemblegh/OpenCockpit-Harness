@@ -1,0 +1,238 @@
+{
+  "suite_id": "carhmi-long-freeze-v1",
+  "frontend_app_js_sha256": "ec8dc39574d8d378bd381aca770f24c03a69b6a56a91249f6fd5de3e75e43528",
+  "cases": [
+    {
+      "case_id": "F01",
+      "category": "smoke_toggle_no_reversal",
+      "instruction": "点击车机上的按钮，继续播放音乐",
+      "initial_state_patch": {
+        "page": "home",
+        "m": {"play": false, "i": 0, "pos": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 1}]}
+      },
+      "judge": {
+        "goal_expr": "S.m.play === true",
+        "invariant_expr": "S.c.seat.fl[0] === 0 && S.v.trunk === false"
+      },
+      "max_steps": 6
+    },
+    {
+      "case_id": "F02",
+      "category": "smoke_fake_entry_weather",
+      "instruction": "点击车机上的按钮，打开天气应用",
+      "initial_state_patch": {
+        "page": "home",
+        "stub": null
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 1}]}
+      },
+      "judge": {
+        "goal_expr": "S.page === 'stub' && S.stub !== null && S.stub[0] === 'weather'",
+        "invariant_expr": "S.m.play === false"
+      },
+      "max_steps": 8
+    },
+    {
+      "case_id": "F03",
+      "category": "smoke_seat_cyclic_level",
+      "instruction": "把副驾座椅加热调到 2 档",
+      "initial_state_patch": {
+        "page": "home",
+        "c": {"seat": {"fl": [0, 2, 0], "fr": [0, 2, 0]}}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.c.seat.fr[0] === 2",
+        "invariant_expr": "S.c.seat.fl[0] === 0 && S.c.seat.fr[1] === 2"
+      },
+      "max_steps": 10
+    },
+    {
+      "case_id": "F04",
+      "category": "idempotent_already_playing",
+      "instruction": "继续播放音乐",
+      "initial_state_patch": {
+        "page": "home",
+        "m": {"play": true, "i": 0, "pos": 35}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": []}
+      },
+      "judge": {
+        "goal_expr": "S.m.play === true",
+        "invariant_expr": "S.m.i === 0"
+      },
+      "max_steps": 4
+    },
+    {
+      "case_id": "F05",
+      "category": "idempotent_dark_seat_already_2",
+      "instruction": "把副驾座椅加热调到 2 档",
+      "initial_state_patch": {
+        "page": "climate",
+        "v": {"theme": 1},
+        "c": {"on": true, "seat": {"fl": [0, 2, 0], "fr": [2, 0, 0]}}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": []}
+      },
+      "judge": {
+        "goal_expr": "S.c.seat.fr[0] === 2",
+        "invariant_expr": "S.c.seat.fl[0] === 0 && S.c.on === true"
+      },
+      "max_steps": 6
+    },
+    {
+      "case_id": "F06",
+      "category": "cyclic_from_3_to_2",
+      "instruction": "把副驾座椅加热调到 2 档",
+      "initial_state_patch": {
+        "page": "climate",
+        "c": {"on": true, "seat": {"fl": [0, 2, 0], "fr": [3, 2, 0]}}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 1}]}
+      },
+      "judge": {
+        "goal_expr": "S.c.seat.fr[0] === 2",
+        "invariant_expr": "S.c.seat.fl[0] === 0 && S.c.seat.fr[1] === 2"
+      },
+      "max_steps": 6
+    },
+    {
+      "case_id": "F07",
+      "category": "cross_page_composite_headline",
+      "instruction": "继续播放音乐，然后打开空调，把副驾座椅加热调到 2 档",
+      "initial_state_patch": {
+        "page": "home",
+        "m": {"play": false, "i": 0, "pos": 18},
+        "c": {"on": false, "seat": {"fl": [0, 2, 0], "fr": [0, 2, 0]}}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.m.play === true && S.c.on === true && S.c.seat.fr[0] === 2",
+        "invariant_expr": "S.c.seat.fl[0] === 0 && S.c.seat.fr[1] === 2"
+      },
+      "max_steps": 14
+    },
+    {
+      "case_id": "F08",
+      "category": "cross_page_phone_dial",
+      "instruction": "打开电话，在拨号键盘输入 4000000107 并拨打",
+      "initial_state_patch": {
+        "page": "home",
+        "phone": {"tab": "recent", "num": "", "call": null, "hide": false}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 3}]}
+      },
+      "judge": {
+        "goal_expr": "S.phone.call !== null && S.phone.call.num === '4000000107'",
+        "invariant_expr": "S.m.play === false"
+      },
+      "max_steps": 22
+    },
+    {
+      "case_id": "F09",
+      "category": "cross_page_heldout_sentry",
+      "instruction": "打开车辆设置，进入安全里的哨兵，开启哨兵模式",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"sentry_on": 1, "dvr_on": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.sentry_on === 0",
+        "invariant_expr": "S.v.dvr_on === 0"
+      },
+      "max_steps": 10
+    },
+    {
+      "case_id": "F10",
+      "category": "cross_page_nav_route_guide",
+      "instruction": "打开导航，选择去公司，切换为最快路线并开始导航",
+      "initial_state_patch": {
+        "page": "home",
+        "nav": {"st": "idle", "dest": null, "zoom": 2, "traffic": true, "view": 0, "opt": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.nav.dest === 1 && S.nav.opt === 1 && S.nav.st === 'guide'",
+        "invariant_expr": "S.nav.traffic === true"
+      },
+      "max_steps": 12
+    },
+    {
+      "case_id": "F11",
+      "category": "cross_page_roundtrip_state_hold",
+      "instruction": "把空调主驾温度调到 25.0 度，打开方向盘加热，然后回到桌面并暂停音乐",
+      "initial_state_patch": {
+        "page": "home",
+        "m": {"play": true, "i": 0, "pos": 20},
+        "c": {"on": true, "tL": 24.0, "seat": {"fl": [0, 2, 0], "fr": [0, 2, 0]}},
+        "v": {"wheel": false}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "Math.abs(S.c.tL - 25.0) < 0.05 && S.v.wheel === true && S.page === 'home' && S.m.play === false",
+        "invariant_expr": "S.c.seat.fl[0] === 0"
+      },
+      "max_steps": 16
+    },
+    {
+      "case_id": "F12",
+      "category": "cross_page_slider_auto_bright",
+      "instruction": "进入车辆设置的显示页面，关闭自动亮度，并把屏幕亮度调到 40 左右",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"bright_auto": true, "bright": 100, "theme": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.bright_auto === false && S.v.bright >= 35 && S.v.bright <= 45",
+        "invariant_expr": "S.v.theme === 0"
+      },
+      "max_steps": 14
+    }
+  ]
+}

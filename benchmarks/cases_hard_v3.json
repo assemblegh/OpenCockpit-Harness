@@ -1,0 +1,236 @@
+{
+  "suite_id": "carhmi_ood_hard_long_v3",
+  "version": "3.0",
+  "description": "12 unseen OOD long-horizon car HMI tasks (multi-level settings, dark-mode switch mid-task, rear climate + downward temp stepper, music next+fav+scenes, nav search+route+traffic, abnormal initial pages, phone contacts+hide). Zero regex overlap with Harness v2.",
+  "cases": [
+    {
+      "case_id": "H01",
+      "category": "settings_two_level_drive",
+      "instruction": "打开车辆设置，进入车辆里的驾驶页面，把加速模式切换为运动，把能量回收切换为强",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"accel": 1, "regen": 1, "steer": 1}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.accel === 2 && S.v.regen === 2",
+        "invariant_expr": "S.v.steer === 1"
+      },
+      "max_steps": 14
+    },
+    {
+      "case_id": "H02",
+      "category": "settings_adas_parking",
+      "instruction": "打开车辆设置，进入智能驾驶里的泊车页面，开启遥控泊车，并把雷达提示音切换为高",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"apa": 0, "rpa": 1, "radar_vol": 1}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 3}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.rpa === 0 && S.v.radar_vol === 2",
+        "invariant_expr": "S.v.apa === 0"
+      },
+      "max_steps": 14
+    },
+    {
+      "case_id": "H03",
+      "category": "settings_sound_effect",
+      "instruction": "打开车辆设置，进入声音里的音效页面，把音效模式切换为影院，把声场位置切换为后排",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"eq": 0, "field": 0, "surround": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.eq === 1 && S.v.field === 3",
+        "invariant_expr": "S.v.surround === 0"
+      },
+      "max_steps": 14
+    },
+    {
+      "case_id": "H04",
+      "category": "settings_conn_hotspot",
+      "instruction": "打开车辆设置，进入连接里的热点页面，开启车载热点，并把频段切换为 2.4G",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"hot_on": 1, "hot_band": 1, "bt_on": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 3}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.hot_on === 0 && S.v.hot_band === 0",
+        "invariant_expr": "S.v.bt_on === 0"
+      },
+      "max_steps": 14
+    },
+    {
+      "case_id": "H05",
+      "category": "climate_multi_rear_down_temp",
+      "instruction": "打开空调，开启后排空调，打开内循环和空气净化，并把副驾温度调到 22.0 度",
+      "initial_state_patch": {
+        "page": "home",
+        "c": {"on": true, "ron": false, "rec": false, "pure": false, "tL": 24.0, "tR": 24.0, "sync": false}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.c.ron === true && S.c.rec === true && S.c.pure === true && Math.abs(S.c.tR - 22.0) < 0.05",
+        "invariant_expr": "Math.abs(S.c.tL - 24.0) < 0.05"
+      },
+      "max_steps": 18
+    },
+    {
+      "case_id": "H06",
+      "category": "home_media_and_scenes",
+      "instruction": "把音乐切换到下一首并收藏，然后开启露营模式和洗车模式",
+      "initial_state_patch": {
+        "page": "home",
+        "m": {"i": 0, "play": true, "pos": 10, "fav": {"0": true}},
+        "scn": {"camp": false, "wash": false, "pet": false}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.m.i === 1 && Boolean(S.m.fav[1]) === true && Boolean(S.scn.camp) === true && Boolean(S.scn.wash) === true",
+        "invariant_expr": "Boolean(S.scn.pet) === false"
+      },
+      "max_steps": 14
+    },
+    {
+      "case_id": "H07",
+      "category": "settings_cross_cat_dark_and_kids",
+      "instruction": "打开车辆设置，进入显示页面，把外观切换为深色，再进入安全里的儿童锁页面，开启左后门儿童锁和右后门儿童锁",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"theme": 0, "theme_auto": false, "child_l": 1, "child_r": 1, "rear_lock": 1}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 3}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.theme === 1 && S.v.child_l === 0 && S.v.child_r === 0",
+        "invariant_expr": "S.v.rear_lock === 1"
+      },
+      "max_steps": 18
+    },
+    {
+      "case_id": "H08",
+      "category": "nav_search_dest_route_traffic",
+      "instruction": "打开导航，点击搜索目的地，选择购物中心，切换为少收费路线并开始导航，然后关闭路况",
+      "initial_state_patch": {
+        "page": "home",
+        "nav": {"st": "idle", "dest": null, "zoom": 2, "traffic": true, "view": 0, "opt": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.nav.dest === 4 && S.nav.opt === 2 && S.nav.st === 'guide' && S.nav.traffic === false",
+        "invariant_expr": "S.nav.view === 0"
+      },
+      "max_steps": 16
+    },
+    {
+      "case_id": "H09",
+      "category": "settings_vehicle_light_triple",
+      "instruction": "打开车辆设置，进入车辆里的灯光页面，把氛围灯模式切换为多色模式，把前大灯切换为近光灯，并关闭智能远光灯",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"amb_mode": 0, "headlamp": 3, "auto_high": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 3}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.amb_mode === 1 && S.v.headlamp === 2 && S.v.auto_high === 1",
+        "invariant_expr": "true"
+      },
+      "max_steps": 16
+    },
+    {
+      "case_id": "H10",
+      "category": "settings_assistant_cross_subtabs",
+      "instruction": "打开车辆设置，进入语音助手里的音色页面，把音色切换为温柔女声，把语速切换为快，再进入唤醒页面，关闭免唤醒指令",
+      "initial_state_patch": {
+        "page": "home",
+        "v": {"tts_voice": 0, "tts_speed": 1, "wake_free": 0, "wake_on": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 3}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.tts_voice === 1 && S.v.tts_speed === 2 && S.v.wake_free === 1",
+        "invariant_expr": "S.v.wake_on === 0"
+      },
+      "max_steps": 18
+    },
+    {
+      "case_id": "H11",
+      "category": "abnormal_init_climate_3page_chain",
+      "instruction": "回到桌面，开启小憩模式，然后打开车辆设置，进入车辆里的门窗页面，把车窗切换为通风，并关闭靠近解锁",
+      "initial_state_patch": {
+        "page": "climate",
+        "v": {"nap": false, "win_all": 0, "near_unlock": 0, "leave_lock": 0}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.v.nap === true && S.v.win_all === 1 && S.v.near_unlock === 1",
+        "invariant_expr": "S.v.leave_lock === 0"
+      },
+      "max_steps": 18
+    },
+    {
+      "case_id": "H12",
+      "category": "phone_contacts_call_and_hide",
+      "instruction": "打开电话，切换到通讯录，拨打道路救援，然后点击隐藏通话",
+      "initial_state_patch": {
+        "page": "home",
+        "phone": {"tab": "recent", "num": "", "call": null, "hide": false}
+      },
+      "perturbations": {
+        "clean": {"camera_degrade": false, "drop_clicks": []},
+        "camera": {"camera_degrade": true, "drop_clicks": []},
+        "missed_tap_once": {"camera_degrade": false, "drop_clicks": [{"on_global_click": 2}]}
+      },
+      "judge": {
+        "goal_expr": "S.phone.call !== null && S.phone.call.name === '道路救援' && S.phone.hide === true",
+        "invariant_expr": "S.m.play === false"
+      },
+      "max_steps": 14
+    }
+  ]
+}
